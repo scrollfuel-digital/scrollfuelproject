@@ -12,7 +12,6 @@
 
 /* Body Base */
 body {
-  
   font-family: var(--font-sans);
   background-color: var(--color-white);
   color: var(--color-black);
@@ -261,8 +260,12 @@ html.dark body {
 }
 
 @keyframes blogShimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 .animate-slideUpDown {
@@ -361,3 +364,15 @@ a:focus-visible {
   }
 }
 
+/* SEO / Accessibility - Visually Hidden */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

@@ -24,6 +24,8 @@ const routes = [
     "/services/",
 
     // Individual blog detail pages
+    "/blog/why-is-my-website-so-slow-on-mobile-7-causes-and-fixes/",
+    "/blog/5-seo-mistakes-we-found-on-our-own-website/",
     "/blog/why-does-my-website-rank-in-google-but-not-appear-in-ai-search-results/",
     "/blog/how-much-does-website-development-cost-for-a-small-business-in-india/",
     "/blog/digital-marketing-for-clinics-and-doctors-in-nagpur/",

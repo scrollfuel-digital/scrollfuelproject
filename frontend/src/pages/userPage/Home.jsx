@@ -149,6 +149,10 @@ export default function Home() {
                 "
             >
 
+                {/* SEO H1 - Visually Hidden */}
+                <h1 className="sr-only">
+                    Best Digital Marketing Agency in Nagpur 
+                </h1>
                 {/* =================================================
                     HERO SECTION
                 ================================================= */}
