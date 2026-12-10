@@ -1,5 +1,4 @@
 // import mongoose from "mongoose";
-
 // const blogSchema = new mongoose.Schema(
 //   {
 //     title: {
@@ -17,7 +16,6 @@
 //       type: [String],
 //       default: [],
 //     },
-
 //     image: {
 //       type: String,
 //     },
@@ -27,7 +25,6 @@
 //   },
 //   { timestamps: true }
 // );
-
 // export default mongoose.model("Blog", blogSchema, "blogs");
 
 
@@ -41,9 +38,6 @@ const blogSchema = new mongoose.Schema(
     description: { type: String },
     content: { type: String, required: true },
     keywords: { type: [String], default: [] },
-
-    // These were being sent by the controller but missing in the schema,
-    // so Mongoose (strict mode) silently dropped them.
     category: { type: String, default: "" },
     author: { type: String, default: "" },
     company: { type: String, default: "" },

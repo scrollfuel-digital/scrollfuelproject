@@ -7,7 +7,6 @@ import CareerModel from "../models/CareerModel.js";
 import ContactModel from "../models/ContactModel.js";
 
 /* SIGNUP CONTROLLER */
-
 const Signup = async (req, res) => {
     try {
         let { username, email, password } = req.body;
@@ -43,7 +42,7 @@ const Signup = async (req, res) => {
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
 
-        // 6️⃣ Create user
+        // Create user
         const user = new AdminModel({
             username,
             email,
@@ -74,8 +73,6 @@ const Signup = async (req, res) => {
         });
 
     } catch (error) {
-
-        // ⚠️ Handle duplicate index error (MongoDB)
         if (error.code === 11000) {
             return res.status(400).json({
                 msg: "Duplicate field value entered"
@@ -150,7 +147,6 @@ const Login = async (req, res) => {
         });
     }
 };
-
 
 const googleSuccess = async (req, res) => {
     try {

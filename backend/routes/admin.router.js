@@ -1,29 +1,18 @@
-
 import express from "express";
-import passport from "passport";
-import { googleSuccess, Login, Signup } from "../controllers/controller.js";
+import { adminLogin } from "../controllers/authController.js";
+import { adminLoginLimiter } from "../middleware/rateLimiter.js";
 
 const router = express.Router();
 
-router.post("/signup", Signup);
-router.post("/login", Login);
+// Public admin signup is strictly disabled for security
+router.post("/signup", (_req, res) => {
+  res.status(403).json({
+    success: false,
+    message: "Public administrator registration is disabled.",
+  });
+});
 
-// Google Login
-router.get(
-    "/google",
-    passport.authenticate("google", {
-        scope: ["profile", "email"],
-    })
-);
-
-// Google Callback
-router.get(
-    "/google/callback",
-    passport.authenticate("google", {
-        session: false,
-        failureRedirect: `${process.env.CLIENT_URL}/admin/auth?error=auth_failed`, // ✅ FIXED
-    }),
-    googleSuccess
-);
+// Legacy alias kept compatible with strict ADMIN role validation
+router.post("/login", adminLoginLimiter, adminLogin);
 
 export default router;
