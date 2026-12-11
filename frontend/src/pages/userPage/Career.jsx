@@ -300,7 +300,7 @@ const CareerPage = () => {
                                 <option value="Marketing Executive">Marketing Executive</option>
                                 <option value="Video Editor">Video Editor</option>
                                 <option value="SEO Executive">SEO Executive</option>
-                                <option value="Software Developer">Software Developer</option>
+                                <option value="Business Developement Executive">Business Developement Executive</option>
                                 <option value="Others">Others</option>
                             </select>
                             {formData.interest === "Others" && (
