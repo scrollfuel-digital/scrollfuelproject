@@ -2,8 +2,7 @@ import React, { useEffect, useState } from "react";
 import Pagination from "../ui/Pagination";
 import Breadcrumb from "../ui/Breadcrumb";
 import Table from "../ui/Table";
-
-const API = import.meta.env.VITE_API_URL;
+import { apiFetch } from "../../utils/api";
 
 const emptyForm = { title: "", type: "", experience: "", description: "" };
 
@@ -29,17 +28,9 @@ const AdminCarrerPage = () => {
   const [postMsg, setPostMsg] = useState(null);
 
   const perPage = 6;
-  const token = localStorage.getItem("token");
-
-  const authHeaders = {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${token}`,
-  };
 
   const handleUnauth = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    window.location.href = "/admin/auth";
+    window.location.href = "/admin/login";
   };
   const formatDate = (dateString) => {
     if (!dateString) return "—";
@@ -58,19 +49,21 @@ const AdminCarrerPage = () => {
   const fetchApplications = async () => {
     try {
       setAppLoading(true);
-      const res = await fetch(`${API}/api/general/career`);
-      const data = await res.json();
+      const data = await apiFetch("/api/general/career");
       setApplications(data.data || []);
-    } catch (e) { console.error(e); }
-    finally { setAppLoading(false); }
+    } catch (e) {
+      if (e.status === 401 || e.status === 403) handleUnauth();
+      console.error(e);
+    } finally {
+      setAppLoading(false);
+    }
   };
 
   // ── Fetch Jobs ──
   const fetchJobs = async () => {
     try {
       setJobLoading(true);
-      const res = await fetch(`${API}/api/jobs/all`);
-      const data = await res.json();
+      const data = await apiFetch("/api/jobs/all");
       setJobs(data.data || []);
     } catch (e) { console.error(e); }
     finally { setJobLoading(false); }
@@ -107,22 +100,16 @@ const AdminCarrerPage = () => {
       setPosting(true);
       setPostMsg(null);
 
-      const url = editJob ? `${API}/api/jobs/${editJob._id}` : `${API}/api/jobs/create`;
+      const url = editJob ? `/api/jobs/${editJob._id}` : `/api/jobs/create`;
       const method = editJob ? "PUT" : "POST";
 
-      const res = await fetch(url, { method, headers: authHeaders, body: JSON.stringify(formData) });
-      if (res.status === 401) return handleUnauth();
-
-      const data = await res.json();
-      if (res.ok) {
-        setPostMsg({ ok: true, text: editJob ? "Job updated!" : "Job posted!" });
-        fetchJobs();
-        setTimeout(closeModal, 1200);
-      } else {
-        setPostMsg({ ok: false, text: data.msg || "Failed." });
-      }
+      await apiFetch(url, { method, body: JSON.stringify(formData) });
+      setPostMsg({ ok: true, text: editJob ? "Job updated!" : "Job posted!" });
+      fetchJobs();
+      setTimeout(closeModal, 1200);
     } catch (e) {
-      setPostMsg({ ok: false, text: "Something went wrong." });
+      if (e.status === 401) return handleUnauth();
+      setPostMsg({ ok: false, text: e.message || "Failed." });
     } finally {
       setPosting(false);
     }
@@ -131,9 +118,13 @@ const AdminCarrerPage = () => {
   // ── Delete Job ──
   const handleDeleteJob = async (id) => {
     if (!window.confirm("Delete this job posting?")) return;
-    const res = await fetch(`${API}/api/jobs/${id}`, { method: "DELETE", headers: authHeaders });
-    if (res.status === 401) return handleUnauth();
-    if (res.ok) setJobs((p) => p.filter((j) => j._id !== id));
+    try {
+      await apiFetch(`/api/jobs/${id}`, { method: "DELETE" });
+      setJobs((p) => p.filter((j) => j._id !== id));
+    } catch (e) {
+      if (e.status === 401) return handleUnauth();
+      alert(e.message || "Failed to delete job");
+    }
   };
 
   // ── Reject Application ──
@@ -141,15 +132,10 @@ const AdminCarrerPage = () => {
     if (!window.confirm(`Reject ${app.name}'s application and send rejection email?`)) return;
     setRejecting(app._id);
     try {
-      const res = await fetch(`${API}/api/general/career/reject/${app._id}`, { method: "DELETE" });
-      const data = await res.json();
-      if (res.ok) {
-        setRejected((prev) => [...prev, app._id]);
-      } else {
-        alert(data.message || "Failed to reject application");
-      }
+      await apiFetch(`/api/general/career/reject/${app._id}`, { method: "DELETE" });
+      setRejected((prev) => [...prev, app._id]);
     } catch (e) {
-      alert("Server error");
+      alert(e.message || "Failed to reject application");
     } finally {
       setRejecting(null);
     }

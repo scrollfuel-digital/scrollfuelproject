@@ -1,11 +1,9 @@
 
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import { useParams, useNavigate } from "react-router-dom";
 import MDEditor from "@uiw/react-md-editor";
 import Breadcrumb from "../../components/ui/Breadcrumb";
-
-const API = import.meta.env.VITE_API_URL;
+import { apiFetch } from "../../utils/api";
 
 const AdminEditBlog = () => {
     const { id } = useParams();
@@ -29,8 +27,8 @@ const AdminEditBlog = () => {
     // ✅ FETCH BLOG
     useEffect(() => {
         const fetchBlog = async () => {
-            const res = await axios.get(`${API}/api/blog/${id}`);
-            const blog = res.data.data;
+            const data = await apiFetch(`/api/blog/${id}`);
+            const blog = data.data;
 
             setForm({
                 title: blog.title || "",
@@ -102,7 +100,10 @@ const AdminEditBlog = () => {
         if (image) formData.append("image", image);
         if (heroImage) formData.append("hero_image", heroImage);
 
-        await axios.put(`${API}/api/blog/${id}`, formData);
+        await apiFetch(`/api/blog/${id}`, {
+            method: "PUT",
+            body: formData,
+        });
 
         alert("Blog Updated");
         navigate("/admin/blogs");
@@ -114,7 +115,7 @@ const AdminEditBlog = () => {
                 {/* ✅ Breadcrumb */}
                 <Breadcrumb
                     items={[
-                        { label: "Dashboard", link: "/admin" },
+                        { label: "Dashboard", link: "/admin/dashboard" },
                         { label: "Blogs", link: "/admin/blogs" },
                         { label: "Edit Blog" } // current page (no link)
                     ]}

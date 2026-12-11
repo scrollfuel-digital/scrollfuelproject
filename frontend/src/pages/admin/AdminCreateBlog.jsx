@@ -4,8 +4,7 @@ import MDEditor from "@uiw/react-md-editor";
 import "@uiw/react-md-editor/markdown-editor.css";
 import "@uiw/react-markdown-preview/markdown.css";
 import Breadcrumb from "../../components/ui/Breadcrumb";
-
-const API = import.meta.env.VITE_API_URL;
+import { apiFetch } from "../../utils/api";
 
 const AdminCreateBlog = () => {
   const [form, setForm] = useState({
@@ -75,14 +74,10 @@ const AdminCreateBlog = () => {
       if (form.image) data.append("image", form.image);
       if (form.hero_image) data.append("hero_image", form.hero_image);
 
-      const res = await fetch(`${API}/api/blog`, {
+      await apiFetch("/api/blog", {
         method: "POST",
         body: data,
       });
-
-      const result = await res.json();
-
-      if (!res.ok) throw new Error(result.error || "Upload failed");
 
       alert("✅ Blog Created Successfully");
 

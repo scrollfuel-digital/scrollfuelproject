@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import AdminLayout from "../../components/admin/AdminLayout";
 import { useNavigate } from "react-router-dom";
 import PageHeader from "../../components/ui/PageHeader";
@@ -7,7 +6,7 @@ import Breadcrumb from "../../components/ui/Breadcrumb";
 import Pagination from "../../components/ui/Pagination";
 import Table from "../../components/ui/Table";
 import { Eye, SquarePen, Trash } from 'lucide-react';
-const API = import.meta.env.VITE_API_URL;
+import { apiFetch } from "../../utils/api";
 
 export default function AdminBlogs() {
 
@@ -24,8 +23,8 @@ export default function AdminBlogs() {
     const fetchBlogs = async () => {
         try {
             setLoading(true);
-            const res = await axios.get(`${API}/api/blog`);
-            setBlogs(res.data.data || []);
+            const data = await apiFetch("/api/blog");
+            setBlogs(data.data || []);
         } catch (err) {
             console.error("Error fetching blogs:", err);
         } finally {
@@ -45,10 +44,11 @@ export default function AdminBlogs() {
         if (!confirmDelete) return;
 
         try {
-            await axios.delete(`${API}/api/blog/${id}`);
+            await apiFetch(`/api/blog/${id}`, { method: "DELETE" });
             fetchBlogs();
         } catch (err) {
             console.error("Delete failed:", err);
+            alert(err.message || "Delete failed");
         }
 
     };

@@ -2,8 +2,7 @@ import React, { useEffect, useState } from "react";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import Table from "../../components/ui/Table";
 import Pagination from "../../components/ui/Pagination";
-
-const API = import.meta.env.VITE_API_URL;
+import { apiFetch } from "../../utils/api";
 
 const AdminJobs = () => {
   const [jobs, setJobs] = useState([]);
@@ -17,13 +16,10 @@ const AdminJobs = () => {
   const currentJobs = jobs.slice((currentPage - 1) * perPage, currentPage * perPage);
   const totalPages = Math.ceil(jobs.length / perPage);
 
-  const token = localStorage.getItem("token");
-
   const fetchJobs = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`${API}/api/jobs/all`);
-      const data = await res.json();
+      const data = await apiFetch("/api/jobs/all");
       setJobs(data.data || []);
     } catch (err) {
       console.error("Fetch jobs error:", err);
@@ -40,19 +36,16 @@ const AdminJobs = () => {
     e.preventDefault();
     try {
       setSubmitting(true);
-      const res = await fetch(`${API}/api/jobs/create`, {
+      await apiFetch("/api/jobs/create", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify(formData),
       });
-      const data = await res.json();
-      if (!res.ok) return alert(data.msg || "Failed to create job");
       setFormData({ title: "", type: "", description: "" });
       setShowForm(false);
       fetchJobs();
     } catch (err) {
       console.error(err);
-      alert("Server error");
+      alert(err.message || "Failed to create job");
     } finally {
       setSubmitting(false);
     }
@@ -61,16 +54,13 @@ const AdminJobs = () => {
   const handleDelete = async (id) => {
     if (!window.confirm("Delete this job posting?")) return;
     try {
-      const res = await fetch(`${API}/api/jobs/${id}`, {
+      await apiFetch(`/api/jobs/${id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
       });
-      const data = await res.json();
-      if (!res.ok) return alert(data.msg || "Failed to delete");
       setJobs((prev) => prev.filter((j) => j._id !== id));
     } catch (err) {
       console.error(err);
-      alert("Server error");
+      alert(err.message || "Failed to delete");
     }
   };
 

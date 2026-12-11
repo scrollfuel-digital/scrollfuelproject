@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, useLocation, matchPath } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, matchPath, Navigate } from "react-router-dom";
 import { useEffect, lazy, Suspense } from "react";
 
 /* ── Page title map for instant tab refresh on navigation ── */
@@ -22,8 +22,11 @@ const PAGE_TITLES = [
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
-import ProtectedRoute from "./components/admin/ProtectedRoute";
 import AdminLayout from "./components/admin/AdminLayout";
+import AdminProtectedRoute from "./components/auth/AdminProtectedRoute";
+import UserProtectedRoute from "./components/auth/UserProtectedRoute";
+import { AuthProvider } from "./context/AuthContext";
+import { ToastProvider } from "./context/ToastContext";
 /* Lazy-loaded user pages */
 const Home = lazy(() => import("./pages/userPage/Home"));
 const Blog = lazy(() => import("./pages/userPage/Blog"));
@@ -44,12 +47,24 @@ const WebsiteDevelopment = lazy(() => import("./pages/userPage/servicePage/Websi
 const VideographyService = lazy(() => import("./pages/userPage/servicePage/VideographyService"));
 const BrandingService = lazy(() => import("./pages/userPage/servicePage/BrandingService"));
 
+/* Lazy-loaded user auth & User Panel pages */
+const UserSignup = lazy(() => import("./pages/auth/UserSignup"));
+const UserLogin = lazy(() => import("./pages/auth/UserLogin"));
+const ForgotPassword = lazy(() => import("./pages/auth/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/auth/ResetPassword"));
+const VerifyEmail = lazy(() => import("./pages/auth/VerifyEmail"));
+const UserDashboard = lazy(() => import("./pages/userAccount/UserDashboard"));
+const UserProfile = lazy(() => import("./pages/userAccount/UserProfile"));
+const AccountSettings = lazy(() => import("./pages/userAccount/AccountSettings"));
+
 /* Lazy-loaded admin pages */
+const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const AdminDashboard = lazy(() => import("./components/admin/AdminDashboard"));
+const AdminUsers = lazy(() => import("./pages/admin/AdminUsers"));
+const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
 const AdminCreateBlog = lazy(() => import("./pages/admin/AdminCreateBlog"));
 const AdminBlogs = lazy(() => import("./pages/admin/AdminBlogs"));
 const AdminEditBlog = lazy(() => import("./pages/admin/AdminEditBlog"));
-const AuthPage = lazy(() => import("./pages/admin/auth-page"));
 const ContactMessage = lazy(() => import("./components/admin/ContactMessage"));
 const AdminCarrerPage = lazy(() => import("./components/admin/AdminCarrerPage"));
 const AdminJobs = lazy(() => import("./pages/admin/AdminJobs"));
@@ -134,17 +149,32 @@ function Layout() {
           element={<S><ServiceDetails /></S>}
         />
 
-        {/* ADMIN AUTH */}
-        <Route path="/admin/auth" element={<S><AuthPage /></S>} />
+        {/* USER AUTH ROUTES */}
+        <Route path="/signup" element={<S><UserSignup /></S>} />
+        <Route path="/login" element={<S><UserLogin /></S>} />
+        <Route path="/forgot-password" element={<S><ForgotPassword /></S>} />
+        <Route path="/reset-password" element={<S><ResetPassword /></S>} />
+        <Route path="/verify-email" element={<S><VerifyEmail /></S>} />
 
-        {/* ADMIN ROUTES */}
-        <Route path="/admin/dashboard" element={<ProtectedRoute><AdminLayout active="dashboard"><S><AdminDashboard /></S></AdminLayout></ProtectedRoute>} />
-        <Route path="/admin/messages" element={<ProtectedRoute><AdminLayout active="messages"><S><ContactMessage /></S></AdminLayout></ProtectedRoute>} />
-        <Route path="/admin/careers" element={<ProtectedRoute><AdminLayout active="careers"><S><AdminCarrerPage /></S></AdminLayout></ProtectedRoute>} />
-        <Route path="/admin/jobs" element={<ProtectedRoute><AdminLayout active="jobs"><S><AdminJobs /></S></AdminLayout></ProtectedRoute>} />
-        <Route path="/admin/blogs" element={<ProtectedRoute><S><AdminBlogs /></S></ProtectedRoute>} />
-        <Route path="/admin/create-blog" element={<ProtectedRoute><S><AdminCreateBlog /></S></ProtectedRoute>} />
-        <Route path="/admin/edit-blog/:id" element={<ProtectedRoute><S><AdminEditBlog /></S></ProtectedRoute>} />
+        {/* PROTECTED USER PANEL ROUTES */}
+        <Route path="/dashboard" element={<UserProtectedRoute><S><UserDashboard /></S></UserProtectedRoute>} />
+        <Route path="/profile" element={<UserProtectedRoute><S><UserProfile /></S></UserProtectedRoute>} />
+        <Route path="/account/settings" element={<UserProtectedRoute><S><AccountSettings /></S></UserProtectedRoute>} />
+
+        {/* ADMIN LOGIN (Unlisted route, hidden from public navigation) */}
+        <Route path="/admin/login" element={<S><AdminLogin /></S>} />
+
+        {/* STRICTLY PROTECTED ADMIN ROUTES */}
+        <Route path="/admin" element={<AdminProtectedRoute><Navigate to="/admin/dashboard" replace /></AdminProtectedRoute>} />
+        <Route path="/admin/dashboard" element={<AdminProtectedRoute><AdminLayout active="dashboard"><S><AdminDashboard /></S></AdminLayout></AdminProtectedRoute>} />
+        <Route path="/admin/users" element={<AdminProtectedRoute><AdminLayout active="users"><S><AdminUsers /></S></AdminLayout></AdminProtectedRoute>} />
+        <Route path="/admin/settings" element={<AdminProtectedRoute><AdminLayout active="settings"><S><AdminSettings /></S></AdminLayout></AdminProtectedRoute>} />
+        <Route path="/admin/messages" element={<AdminProtectedRoute><AdminLayout active="messages"><S><ContactMessage /></S></AdminLayout></AdminProtectedRoute>} />
+        <Route path="/admin/careers" element={<AdminProtectedRoute><AdminLayout active="careers"><S><AdminCarrerPage /></S></AdminLayout></AdminProtectedRoute>} />
+        <Route path="/admin/jobs" element={<AdminProtectedRoute><AdminLayout active="jobs"><S><AdminJobs /></S></AdminLayout></AdminProtectedRoute>} />
+        <Route path="/admin/blogs" element={<AdminProtectedRoute><S><AdminBlogs /></S></AdminProtectedRoute>} />
+        <Route path="/admin/create-blog" element={<AdminProtectedRoute><S><AdminCreateBlog /></S></AdminProtectedRoute>} />
+        <Route path="/admin/edit-blog/:id" element={<AdminProtectedRoute><S><AdminEditBlog /></S></AdminProtectedRoute>} />
       </Routes>
 
       {!isAdminRoute && <Footer />}
@@ -163,10 +193,14 @@ function Layout() {
 function App() {
   return (
     <div className="bg-white dark:bg-black text-black dark:text-white min-h-screen transition-colors duration-300">
-      <BrowserRouter>
-        <ScrollToTop />
-        <Layout />
-      </BrowserRouter>
+      <ToastProvider>
+        <BrowserRouter>
+          <AuthProvider>
+            <ScrollToTop />
+            <Layout />
+          </AuthProvider>
+        </BrowserRouter>
+      </ToastProvider>
     </div>
   );
 }

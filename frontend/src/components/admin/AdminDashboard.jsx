@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import Sidebar from "./Sidebar";
-import Navbar from "./AdminNavbar";
 import { useNavigate } from "react-router-dom";
+import { apiFetch } from "../../utils/api";
 /* ─── Icons ────────────────────────────────────────────────────────────────── */
 const Ic = {
     Grid: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} width={18} height={18}><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>,
@@ -80,7 +79,6 @@ function StatCard({ label, value, icon, accentHex, trend, delay }) {
 
 /* ─── Welcome Banner ───────────────────────────────────────────────────────── */
 function WelcomeBanner() {
-    const navigate = useNavigate();
     return (
         <div className="anim-slide" style={{
             background: "#000", borderRadius: 22, padding: "28px 32px",
@@ -170,11 +168,19 @@ function QuickActions({ dark }) {
     const navigate = useNavigate();
     const btns = [
         {
+            label: "Manage Users",
+            path: "/admin/users",
+            icon: <Ic.Grid />,
+            bg: "#8bc53f",
+            color: "#000"
+        },
+        {
             label: "New Blog Post",
             path: "/admin/create-blog",
             icon: <Ic.Pen />,
-            bg: "#8bc53f",
-            color: "#000"
+            bg: "#000",
+            color: "#fff",
+            bdr: "1px solid #2a2a2a"
         },
         {
             label: "View Messages",
@@ -343,7 +349,7 @@ function LatestData({ latest }) {
 
 export default function AdminDashboard() {
 
-    const [dark, setDark] = useState(() => {
+    const [dark] = useState(() => {
         if (localStorage.getItem("theme")) {
             return localStorage.getItem("theme") === "dark";
         }
@@ -353,15 +359,16 @@ export default function AdminDashboard() {
     const [statsData, setStatsData] = useState({
         blogs: 0,
         contacts: 0,
-        jobs: 0
+        jobs: 0,
+        users: 0,
     });
 
     const [activities, setActivities] = useState([]);
     const stats = [
-        { label: "Total Blogs", value: statsData.blogs, icon: <Ic.Blog />, accentHex: "#8bc53f" },
-        { label: "Contact Messages", value: statsData.contacts, icon: <Ic.Mail />, accentHex: "#ffc93b" },
-        { label: "Job Applications", value: statsData.jobs, icon: <Ic.Brief />, accentHex: "#8bc53f" },
-        // { label: "Website Views", value: 91, icon: <Ic.Eye />, accentHex: "#8bc53f", trend: "31%" },
+        { label: "Registered Users", value: statsData.users || 0, icon: <Ic.Grid />, accentHex: "#8bc53f" },
+        { label: "Total Blogs", value: statsData.blogs, icon: <Ic.Blog />, accentHex: "#ffc93b" },
+        { label: "Contact Messages", value: statsData.contacts, icon: <Ic.Mail />, accentHex: "#8bc53f" },
+        { label: "Job Applications", value: statsData.jobs, icon: <Ic.Brief />, accentHex: "#ffc93b" },
     ];
     const [latest, setLatest] = useState({
         blogs: [],
@@ -383,13 +390,9 @@ export default function AdminDashboard() {
     useEffect(() => {
         const fetchDashboard = async () => {
             try {
-                const res = await fetch(
-                    "https://scrollfuelproject.onrender.com/api/dashboard/stats"
-                );
+                const data = await apiFetch("/api/dashboard/stats");
 
-                const data = await res.json();
-
-                if (data.success) {
+                if (data?.success) {
                     setStatsData(data.stats);
                     setActivities(data.activities);
                     setLatest(data.latest);
@@ -401,9 +404,6 @@ export default function AdminDashboard() {
 
         fetchDashboard();
     }, []);
-    const toggleTheme = () => {
-        setDark(prev => !prev);
-    };
 
     return (
         <div className="min-h-screen ">
@@ -413,7 +413,7 @@ export default function AdminDashboard() {
                 <WelcomeBanner />
 
                 {/* Stats */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
                     {stats.map((s, i) => (
                         <StatCard key={i} {...s} delay={i * 70} />
                     ))}

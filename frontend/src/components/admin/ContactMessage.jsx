@@ -3,6 +3,7 @@ import Loader from "../ui/Loader";
 import Breadcrumb from "../ui/Breadcrumb";
 import Pagination from "../ui/Pagination";
 import Table from "../ui/Table";
+import { apiFetch } from "../../utils/api";
 
 const ContactMessage = () => {
 
@@ -27,27 +28,13 @@ const ContactMessage = () => {
 
   const fetchMessages = async () => {
     try {
-
       setLoading(true);
-
-      const res = await fetch(
-        "https://scrollfuelproject.onrender.com/api/general/contacts"
-      );
-
-      const data = await res.json();
-
-      console.log("Contact API:", data);
-
+      const data = await apiFetch("/api/general/contacts");
       setMessages(data.data || []);
-
     } catch (error) {
-
       console.error("Error fetching contact messages:", error);
-
     } finally {
-
       setLoading(false);
-
     }
   };
 
@@ -61,14 +48,7 @@ const ContactMessage = () => {
     if (msg.read) return;
 
     try {
-      const response = await fetch(
-        `https://scrollfuelproject.onrender.com/api/general/contacts/read/${msg._id}`,
-        { method: "PUT" }
-      );
-
-      if (!response.ok) {
-        throw new Error("Unable to update message read status");
-      }
+      await apiFetch(`/api/general/contacts/read/${msg._id}`, { method: "PUT" });
 
       setMessages((prevMessages) =>
         prevMessages.map((item) =>

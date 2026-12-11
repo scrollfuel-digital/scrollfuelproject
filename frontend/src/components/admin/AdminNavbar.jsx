@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 /* Icons */
 const Ic = {
@@ -30,16 +31,11 @@ export default function Navbar({ dark, toggleDark }) {
 
     const navigate = useNavigate();
     const [showProfile, setShowProfile] = useState(false);
+    const { user, logout } = useAuth();
 
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
-
-    const handleLogout = () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-
-        navigate("/admin/auth", { replace: true });
-
-        window.location.reload();
+    const handleLogout = async () => {
+        await logout();
+        navigate("/admin/login", { replace: true });
     };
 
     return (
@@ -112,11 +108,11 @@ export default function Navbar({ dark, toggleDark }) {
                                 fontWeight: 700
                             }}
                         >
-                            {user?.username?.[0]?.toUpperCase() || "A"}
+                            {user?.name?.[0]?.toUpperCase() || "A"}
                         </div>
 
                         <span style={{ fontWeight: 600 }}>
-                            {user?.username || "Admin"}
+                            {user?.name || "Admin"}
                         </span>
 
                     </div>
@@ -179,10 +175,10 @@ export default function Navbar({ dark, toggleDark }) {
 
                             <div>
                                 <p style={{ fontSize: 12, color: "var(--sub)" }}>
-                                    Username
+                                    Name
                                 </p>
                                 <p style={{ fontWeight: 600 }}>
-                                    {user.username || "Admin"}
+                                    {user?.name || "Admin"}
                                 </p>
                             </div>
 
@@ -191,7 +187,7 @@ export default function Navbar({ dark, toggleDark }) {
                                     Email
                                 </p>
                                 <p style={{ fontWeight: 600 }}>
-                                    {user.email || "admin@email.com"}
+                                    {user?.email || "admin@scrollfuel.in"}
                                 </p>
                             </div>
 
